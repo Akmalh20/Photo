@@ -1,0 +1,1744 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Twin Galaxy Mission – Space Exploration Digital Photobooth</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Futuristic & Clean Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Orbitron', 'sans-serif'],
+            sans: ['Plus Jakarta Sans', 'sans-serif'],
+          },
+          colors: {
+            space: {
+              950: '#040611',
+              900: '#080d24',
+              800: '#0f173a',
+              700: '#182454',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Base Space Aesthetic & Custom Animations */
+    :root {
+      --neon-cyan: #22d3ee;
+      --neon-purple: #a855f7;
+      --neon-blue: #3b82f6;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #040611;
+      color: #f8fafc;
+      overflow-x: hidden;
+      min-height: 100vh;
+      user-select: none;
+    }
+
+    body.light-space {
+      background-color: #0d1533;
+    }
+
+    .font-hud {
+      font-family: 'Orbitron', sans-serif;
+      letter-spacing: 0.06em;
+    }
+
+    /* Glassmorphism Panels */
+    .glass-panel {
+      background: rgba(11, 18, 46, 0.72);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .glass-card {
+      background: rgba(15, 23, 58, 0.65);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .glass-card:hover {
+      border-color: rgba(34, 211, 238, 0.55);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 28px rgba(34, 211, 238, 0.18);
+    }
+
+    .glass-card.selected {
+      border-color: #22d3ee;
+      background: rgba(34, 211, 238, 0.14);
+      box-shadow: 0 0 25px rgba(34, 211, 238, 0.32), inset 0 0 15px rgba(168, 85, 247, 0.2);
+    }
+
+    /* Glowing Mission Buttons */
+    .btn-mission {
+      background: linear-gradient(135deg, #2563eb 0%, #7c3aed 50%, #06b6d4 100%);
+      background-size: 200% 200%;
+      animation: gradientShift 6s ease infinite;
+      box-shadow: 0 0 28px rgba(56, 189, 248, 0.45), 0 0 60px rgba(124, 58, 237, 0.28);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn-mission:hover {
+      transform: translateY(-2px) scale(1.015);
+      box-shadow: 0 0 38px rgba(34, 211, 238, 0.7), 0 0 75px rgba(168, 85, 247, 0.45);
+    }
+
+    .btn-mission:active {
+      transform: scale(0.98);
+    }
+
+    @keyframes gradientShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    /* Floating & Orbit Animations */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-14px) rotate(2deg); }
+    }
+
+    @keyframes rocketHover {
+      0%, 100% { transform: translateY(0px) rotate(-12deg); }
+      50% { transform: translateY(-18px) rotate(-9deg); }
+    }
+
+    @keyframes thrusterPulse {
+      0%, 100% { transform: scaleY(1); opacity: 0.95; }
+      50% { transform: scaleY(1.28); opacity: 0.7; }
+    }
+
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes countdownPop {
+      0% { transform: scale(0.4); opacity: 0; }
+      40% { transform: scale(1.15); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .animate-float {
+      animation: floatSlow 6s ease-in-out infinite;
+    }
+
+    .animate-rocket {
+      animation: rocketHover 4.5s ease-in-out infinite;
+    }
+
+    .animate-thruster {
+      transform-origin: top center;
+      animation: thrusterPulse 0.22s ease-in-out infinite;
+    }
+
+    .animate-spin-slow {
+      animation: spinSlow 45s linear infinite;
+    }
+
+    .animate-countdown {
+      animation: countdownPop 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .animations-paused * {
+      animation-play-state: paused !important;
+    }
+
+    /* Camera Flash Effect */
+    #camera-flash {
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.35s ease-out;
+    }
+
+    #camera-flash.active {
+      opacity: 1;
+      transition: none;
+    }
+
+    /* Custom Range Sliders */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: rgba(30, 41, 59, 0.9);
+      height: 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(56, 189, 248, 0.25);
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #22d3ee, #a855f7);
+      cursor: pointer;
+      box-shadow: 0 0 12px rgba(34, 211, 238, 0.7);
+      border: 2px solid #ffffff;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: rgba(8, 13, 36, 0.6);
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: rgba(56, 189, 248, 0.35);
+      border-radius: 999px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(34, 211, 238, 0.65);
+    }
+  </style>
+</head>
+<body class="relative selection:bg-cyan-500 selection:text-slate-950">
+
+  <!-- Animated Cosmic Canvas Backdrop -->
+  <canvas id="space-bg-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-0"></canvas>
+
+  <!-- Ambient Nebula Glows -->
+  <div class="fixed inset-0 pointer-events-none z-0 overflow-hidden">
+    <div class="absolute -top-32 -left-32 w-96 h-96 rounded-full bg-purple-600/20 blur-[120px]"></div>
+    <div class="absolute top-1/3 -right-24 w-[28rem] h-[28rem] rounded-full bg-cyan-500/15 blur-[130px]"></div>
+    <div class="absolute -bottom-32 left-1/4 w-[30rem] h-[30rem] rounded-full bg-blue-600/20 blur-[130px]"></div>
+  </div>
+
+  <!-- Camera Flash Overlay -->
+  <div id="camera-flash" class="fixed inset-0 bg-white z-50"></div>
+
+  <!-- Top Navigation Bar (Persistent Mission Control Header) -->
+  <header class="relative z-20 w-full border-b border-cyan-500/20 bg-space-950/75 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 sm:h-20 flex items-center justify-between gap-2">
+      <!-- Brand / Home Trigger -->
+      <button onclick="navigateTo('home')" class="flex items-center gap-3 text-left group focus:outline-none">
+        <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-cyan-500/20 to-purple-600/30 border border-cyan-400/40 flex items-center justify-center shadow-[0_0_15px_rgba(34,211,238,0.25)] group-hover:scale-105 transition">
+          <!-- Rocket Icon SVG -->
+          <svg class="w-6 h-6 text-cyan-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.59 14.37a6 6 0 01-5.84 7.38v-4.8m5.84-2.58a14.98 14.98 0 006.16-12.12A14.98 14.98 0 009.631 8.41m5.96 5.96a14.926 14.926 0 01-5.841 2.58m-.119-8.54a6 6 0 00-7.381 5.84h4.8m2.581-5.84a14.927 14.927 0 00-2.58 5.84m2.699 2.7c-.103.021-.207.041-.311.06a15.09 15.09 0 01-2.448-2.448 14.9 14.9 0 01.06-.312m-2.24 2.39a4.493 4.493 0 00-1.757 4.306 4.493 4.493 0 004.306-1.758M16.5 9a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0z" />
+          </svg>
+        </div>
+        <div>
+          <div id="nav-event-title" class="font-hud text-sm sm:text-base font-bold bg-gradient-to-r from-cyan-300 via-white to-purple-300 bg-clip-text text-transparent">
+            TWIN GALAXY MISSION
+          </div>
+          <div class="text-[11px] text-cyan-300/75 hidden sm:block tracking-wider uppercase">
+            Mission Control Photobooth
+          </div>
+        </div>
+      </button>
+
+      <!-- Action Controls -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Home Button -->
+        <button id="nav-home-btn" onclick="navigateTo('home')" class="hidden px-3 py-2.5 rounded-xl glass-card text-xs sm:text-sm font-semibold text-cyan-200 hover:text-white flex items-center gap-1.5" title="Return to Mission Control">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+          </svg>
+          <span class="hidden md:inline">Home</span>
+        </button>
+
+        <!-- Session Gallery Button -->
+        <button onclick="navigateTo('gallery')" class="relative px-3 sm:px-4 py-2.5 rounded-xl glass-card text-xs sm:text-sm font-semibold text-slate-100 flex items-center gap-2">
+          <svg class="w-4 h-4 text-purple-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
+          <span class="hidden sm:inline">Gallery</span>
+          <span id="gallery-count-badge" class="px-1.5 py-0.5 text-[11px] font-hud font-bold rounded-full bg-cyan-500/25 text-cyan-300 border border-cyan-400/40">0</span>
+        </button>
+
+        <!-- Fullscreen Toggle -->
+        <button onclick="toggleFullscreen()" class="p-2.5 rounded-xl glass-card text-slate-200 hover:text-cyan-300" title="Toggle Fullscreen">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+          </svg>
+        </button>
+
+        <!-- Admin Settings Gear -->
+        <button onclick="openSettingsModal()" class="p-2.5 rounded-xl glass-card text-slate-200 hover:text-purple-300" title="Mission Photo Settings">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN APPLICATION CONTAINER -->
+  <main class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-10">
+
+    <!-- =========================================================
+         SCREEN 1: HOMEPAGE – MISSION CONTROL
+         ========================================================= -->
+    <section id="screen-home" class="min-h-[calc(100vh-8rem)] flex flex-col justify-center items-center text-center relative py-4">
+
+      <!-- Decorative Floating Ringed Planet (Left) -->
+      <div class="hidden lg:block absolute left-2 top-8 w-44 h-44 animate-float pointer-events-none opacity-90">
+        <svg viewBox="0 0 200 200" class="w-full h-full drop-shadow-[0_0_25px_rgba(168,85,247,0.45)]">
+          <defs>
+            <linearGradient id="planetGrad1" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#38bdf8" />
+              <stop offset="55%" stop-color="#6366f1" />
+              <stop offset="100%" stop-color="#1e1b4b" />
+            </linearGradient>
+            <linearGradient id="ringGrad1" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.1" />
+              <stop offset="50%" stop-color="#e879f9" stop-opacity="0.85" />
+              <stop offset="100%" stop-color="#22d3ee" stop-opacity="0.1" />
+            </linearGradient>
+          </defs>
+          <ellipse cx="100" cy="100" rx="88" ry="26" transform="rotate(-22 100 100)" fill="none" stroke="url(#ringGrad1)" stroke-width="10" />
+          <circle cx="100" cy="100" r="46" fill="url(#planetGrad1)" />
+          <path d="M56 108 Q100 128 144 108" fill="none" stroke="#a5f3fc" stroke-width="3" stroke-opacity="0.4" />
+          <ellipse cx="100" cy="100" rx="88" ry="26" transform="rotate(-22 100 100)" fill="none" stroke="url(#ringGrad1)" stroke-width="6" stroke-dasharray="140 160" />
+        </svg>
+      </div>
+
+      <!-- Decorative Launching Rocket Illustration (Right) -->
+      <div class="hidden lg:block absolute right-4 bottom-10 w-44 h-52 animate-rocket pointer-events-none">
+        <svg viewBox="0 0 200 240" class="w-full h-full drop-shadow-[0_0_30px_rgba(34,211,238,0.45)]">
+          <defs>
+            <linearGradient id="rocketBody" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#f8fafc" />
+              <stop offset="60%" stop-color="#cbd5e1" />
+              <stop offset="100%" stop-color="#64748b" />
+            </linearGradient>
+            <linearGradient id="flameGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#fef08a" />
+              <stop offset="45%" stop-color="#f97316" />
+              <stop offset="100%" stop-color="#ef4444" stop-opacity="0" />
+            </linearGradient>
+          </defs>
+          <!-- Thruster Flame -->
+          <path class="animate-thruster" d="M82 172 Q100 232 118 172 Z" fill="url(#flameGrad)" />
+          <!-- Side Fins -->
+          <path d="M70 132 L42 168 L72 164 Z" fill="#06b6d4" />
+          <path d="M130 132 L158 168 L128 164 Z" fill="#8b5cf6" />
+          <!-- Main Hull -->
+          <path d="M100 24 C126 60 132 115 128 168 L72 168 C68 115 74 60 100 24 Z" fill="url(#rocketBody)" />
+          <!-- Nose Cone -->
+          <path d="M100 24 C112 40 119 56 122 70 L78 70 C81 56 88 40 100 24 Z" fill="#22d3ee" />
+          <!-- Window -->
+          <circle cx="100" cy="105" r="18" fill="#0f172a" stroke="#38bdf8" stroke-width="4" />
+          <circle cx="95" cy="100" r="5" fill="#bae6fd" opacity="0.75" />
+          <!-- Engine Nozzle -->
+          <rect x="82" y="168" width="36" height="10" rx="3" fill="#334155" />
+        </svg>
+      </div>
+
+      <!-- Mission Telemetry Status Bar -->
+      <div class="inline-flex flex-wrap items-center justify-center gap-3 sm:gap-5 px-4 py-2 rounded-full glass-panel mb-6 text-xs font-hud tracking-widest text-cyan-300">
+        <span class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
+          <span>MISSION STATUS: ACTIVE</span>
+        </span>
+        <span class="text-slate-600 hidden sm:inline">|</span>
+        <span id="mission-clock" class="text-purple-300">T+ 00:00:00</span>
+        <span class="text-slate-600 hidden sm:inline">|</span>
+        <span class="text-amber-300 hidden sm:inline">CREW: TWIN ASTRONAUTS</span>
+      </div>
+
+      <!-- Main Hero Card -->
+      <div class="glass-panel rounded-3xl p-6 sm:p-10 md:p-12 max-w-4xl w-full relative overflow-hidden">
+        <!-- Subtle Corner HUD Brackets -->
+        <div class="absolute top-4 left-4 w-6 h-6 border-t-2 border-l-2 border-cyan-400/60 rounded-tl-lg"></div>
+        <div class="absolute top-4 right-4 w-6 h-6 border-t-2 border-r-2 border-cyan-400/60 rounded-tr-lg"></div>
+        <div class="absolute bottom-4 left-4 w-6 h-6 border-b-2 border-l-2 border-purple-400/60 rounded-bl-lg"></div>
+        <div class="absolute bottom-4 right-4 w-6 h-6 border-b-2 border-r-2 border-purple-400/60 rounded-br-lg"></div>
+
+        <p id="home-subtitle" class="font-hud text-xs sm:text-sm md:text-base tracking-[0.22em] text-cyan-300 uppercase mb-3">
+          A SPACE EXPLORATION BIRTHDAY CELEBRATION
+        </p>
+
+        <h1 id="home-title" class="font-hud text-3xl sm:text-5xl md:text-6xl font-black tracking-wider bg-gradient-to-r from-white via-cyan-200 to-purple-300 bg-clip-text text-transparent drop-shadow-[0_0_25px_rgba(34,211,238,0.3)] mb-8">
+          TWIN GALAXY MISSION
+        </h1>
+
+        <!-- Twin Celebrants Showcase -->
+        <div class="bg-space-950/65 border border-cyan-400/25 rounded-2xl p-5 sm:p-7 mb-8 max-w-3xl mx-auto shadow-inner">
+          <div class="text-[11px] font-hud uppercase tracking-[0.25em] text-purple-300 mb-3">
+            HONORING OUR TWIN SPACE EXPLORERS
+          </div>
+          <div class="space-y-2">
+            <div id="home-celebrant-1" class="font-hud text-base sm:text-xl md:text-2xl font-bold text-white tracking-wide">
+              MUHAMMAD NADHIF AQEEF BIN MUHAMMAD AKMAL HAFIZ
+            </div>
+            <div class="flex items-center justify-center gap-3 py-1">
+              <span class="h-px w-12 bg-gradient-to-r from-transparent to-cyan-400"></span>
+              <span class="font-hud text-lg sm:text-xl font-extrabold text-cyan-400">&amp;</span>
+              <span class="h-px w-12 bg-gradient-to-l from-transparent to-purple-400"></span>
+            </div>
+            <div id="home-celebrant-2" class="font-hud text-base sm:text-xl md:text-2xl font-bold text-white tracking-wide">
+              MUHAMMAD NAZHIF AREEQ BIN MUHAMMAD AKMAL HAFIZ
+            </div>
+          </div>
+          <div id="home-date-badge" class="mt-4 inline-block px-3.5 py-1 rounded-full bg-cyan-500/10 border border-cyan-400/30 text-xs text-cyan-200 font-medium">
+            Mission Launch Date
+          </div>
+        </div>
+
+        <!-- Primary Launch Action -->
+        <div class="flex flex-col items-center gap-4">
+          <button onclick="startPhotoMission()" class="btn-mission px-8 sm:px-12 py-4 sm:py-5 rounded-2xl font-hud text-base sm:text-xl font-extrabold text-white tracking-widest flex items-center gap-3 cursor-pointer">
+            <svg class="w-6 h-6 sm:w-7 sm:h-7" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+            <span>START PHOTO MISSION</span>
+          </button>
+
+          <p class="text-sm sm:text-base text-cyan-100/90 font-medium tracking-wide">
+            “Ready, Astronaut? Let’s capture your cosmic memories!”
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SCREEN 2: MISSION BRIEFING – LAYOUT & FRAME SELECTION
+         ========================================================= -->
+    <section id="screen-setup" class="hidden space-y-8">
+      <!-- Step Header -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 glass-panel rounded-2xl p-5">
+        <div>
+          <div class="text-xs font-hud text-cyan-400 tracking-widest uppercase">STEP 1 OF 3 • FLIGHT CONFIGURATION</div>
+          <h2 class="font-hud text-xl sm:text-2xl font-bold text-white mt-1">Choose Photo Layout &amp; Space Frame</h2>
+        </div>
+        <button onclick="launchCameraScreen()" class="btn-mission px-6 py-3.5 rounded-xl font-hud text-sm sm:text-base font-bold text-white flex items-center justify-center gap-2">
+          <span>LAUNCH CAMERA</span>
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Layout Selection -->
+      <div class="glass-panel rounded-3xl p-5 sm:p-7">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <h3 class="font-hud text-base sm:text-lg font-bold text-cyan-200 flex items-center gap-2">
+            <span class="w-6 h-6 rounded-full bg-cyan-500/20 border border-cyan-400/50 text-xs flex items-center justify-center">1</span>
+            SELECT PHOTO LAYOUT
+          </h3>
+          <!-- Orientation toggle when Single Photo is selected -->
+          <div id="orientation-toggle-group" class="flex items-center gap-2 bg-space-950/70 p-1 rounded-xl border border-slate-700/70">
+            <button onclick="setOrientation('portrait')" id="btn-orient-portrait" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-cyan-500/25 text-cyan-200 border border-cyan-400/40 transition">
+              Portrait (3:4)
+            </button>
+            <button onclick="setOrientation('landscape')" id="btn-orient-landscape" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition">
+              Landscape (4:3)
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <!-- Single Photo -->
+          <button onclick="selectLayout('single')" id="layout-card-single" class="glass-card selected rounded-2xl p-5 text-left flex items-center gap-4">
+            <div class="w-16 h-20 rounded-xl bg-space-950 border-2 border-cyan-400/60 flex items-center justify-center shrink-0">
+              <div class="w-11 h-14 rounded bg-gradient-to-br from-cyan-500/30 to-purple-500/30 border border-cyan-300/40"></div>
+            </div>
+            <div>
+              <div class="font-hud text-base font-bold text-white">SINGLE PHOTO</div>
+              <p class="text-xs text-slate-300 mt-1">1 large high-resolution portrait or landscape cosmic frame.</p>
+              <span class="inline-block mt-2 text-[11px] font-hud text-cyan-300">1 CAPTURE</span>
+            </div>
+          </button>
+
+          <!-- 3-Photo Strip -->
+          <button onclick="selectLayout('strip')" id="layout-card-strip" class="glass-card rounded-2xl p-5 text-left flex items-center gap-4">
+            <div class="w-16 h-20 rounded-xl bg-space-950 border-2 border-purple-400/60 flex flex-col items-center justify-center gap-1 p-1.5 shrink-0">
+              <div class="w-10 h-4 rounded-sm bg-cyan-500/30 border border-cyan-300/40"></div>
+              <div class="w-10 h-4 rounded-sm bg-purple-500/30 border border-purple-300/40"></div>
+              <div class="w-10 h-4 rounded-sm bg-blue-500/30 border border-blue-300/40"></div>
+            </div>
+            <div>
+              <div class="font-hud text-base font-bold text-white">3-PHOTO STRIP</div>
+              <p class="text-xs text-slate-300 mt-1">Classic vertical 3-shot photobooth strip with header &amp; names.</p>
+              <span class="inline-block mt-2 text-[11px] font-hud text-purple-300">3 AUTO CAPTURES</span>
+            </div>
+          </button>
+
+          <!-- 4-Photo Collage -->
+          <button onclick="selectLayout('collage')" id="layout-card-collage" class="glass-card rounded-2xl p-5 text-left flex items-center gap-4">
+            <div class="w-16 h-20 rounded-xl bg-space-950 border-2 border-blue-400/60 grid grid-cols-2 gap-1 p-2 shrink-0">
+              <div class="rounded-sm bg-cyan-500/30 border border-cyan-300/40"></div>
+              <div class="rounded-sm bg-purple-500/30 border border-purple-300/40"></div>
+              <div class="rounded-sm bg-purple-500/30 border border-purple-300/40"></div>
+              <div class="rounded-sm bg-cyan-500/30 border border-cyan-300/40"></div>
+            </div>
+            <div>
+              <div class="font-hud text-base font-bold text-white">4-PHOTO COLLAGE</div>
+              <p class="text-xs text-slate-300 mt-1">2×2 galactic grid layout with space border and mission title.</p>
+              <span class="inline-block mt-2 text-[11px] font-hud text-blue-300">4 AUTO CAPTURES</span>
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Frame Collection Selection -->
+      <div class="glass-panel rounded-3xl p-5 sm:p-7">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="font-hud text-base sm:text-lg font-bold text-cyan-200 flex items-center gap-2">
+            <span class="w-6 h-6 rounded-full bg-purple-500/20 border border-purple-400/50 text-xs flex items-center justify-center">2</span>
+            SELECT COSMIC FRAME OVERLAY
+          </h3>
+          <span class="text-xs text-slate-400 hidden sm:inline">Composited in High-Resolution Export</span>
+        </div>
+
+        <div id="frame-grid-setup" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+          <!-- Populated dynamically with live mini-canvas previews of all 6 frames -->
+        </div>
+      </div>
+
+      <!-- Bottom Proceed CTA -->
+      <div class="flex justify-end">
+        <button onclick="launchCameraScreen()" class="btn-mission w-full sm:w-auto px-10 py-4 rounded-2xl font-hud text-base font-bold text-white flex items-center justify-center gap-3">
+          <span>PROCEED TO CAMERA BOOTH</span>
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 5m7-5H3" />
+          </svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SCREEN 3: PHOTOBOOTH CAMERA STUDIO
+         ========================================================= -->
+    <section id="screen-camera" class="hidden space-y-5">
+      <!-- Top Camera Bar -->
+      <div class="glass-panel rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <button onclick="navigateTo('setup')" class="px-3.5 py-2.5 rounded-xl glass-card text-xs sm:text-sm font-semibold text-slate-200 flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+            </svg>
+            <span>Layout &amp; Frame</span>
+          </button>
+          <div>
+            <div class="text-[11px] font-hud text-cyan-400">STEP 2 OF 3 • LIVE WEBCAM</div>
+            <div id="camera-mission-summary" class="text-xs sm:text-sm font-bold text-white">Single Photo • Twin Galaxy</div>
+          </div>
+        </div>
+
+        <!-- Quick Camera Controls -->
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- Camera Switch / Device Select -->
+          <select id="camera-device-select" onchange="switchCameraDevice(this.value)" class="px-3 py-2 rounded-xl bg-space-950/90 border border-cyan-500/30 text-xs text-slate-200 focus:outline-none focus:border-cyan-400 max-w-[160px]">
+            <option value="">Default Camera</option>
+          </select>
+
+          <!-- Flip Front/Rear Button -->
+          <button onclick="cycleCameraDevice()" class="px-3 py-2 rounded-xl glass-card text-xs font-semibold text-cyan-200 flex items-center gap-1.5" title="Switch Front / Rear Camera">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span class="hidden sm:inline">Flip</span>
+          </button>
+
+          <!-- Mirror Toggle -->
+          <button id="btn-mirror-toggle" onclick="toggleMirror()" class="px-3 py-2 rounded-xl glass-card text-xs font-semibold text-cyan-300 border-cyan-400/50 flex items-center gap-1.5" title="Toggle Selfie Mirror">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+            </svg>
+            <span>Mirror: ON</span>
+          </button>
+
+          <!-- Simulator Cam Toggle (Useful when testing without webcam) -->
+          <button id="btn-sim-toggle" onclick="toggleSimulatedCamera()" class="px-3 py-2 rounded-xl glass-card text-xs font-semibold text-purple-200 hover:text-white flex items-center gap-1.5" title="Switch between Real Webcam and Cosmic Simulator Cam">
+            <span>Sim Cam</span>
+          </button>
+
+          <!-- Countdown Selector (3s / 5s / 10s) -->
+          <div class="flex items-center bg-space-950/80 rounded-xl border border-slate-700/80 p-0.5">
+            <button onclick="setCountdownDuration(3)" id="cd-btn-3" class="px-2.5 py-1.5 rounded-lg text-xs font-hud font-bold bg-cyan-500/25 text-cyan-300">3s</button>
+            <button onclick="setCountdownDuration(5)" id="cd-btn-5" class="px-2.5 py-1.5 rounded-lg text-xs font-hud font-bold text-slate-400 hover:text-white">5s</button>
+            <button onclick="setCountdownDuration(10)" id="cd-btn-10" class="px-2.5 py-1.5 rounded-lg text-xs font-hud font-bold text-slate-400 hover:text-white">10s</button>
+          </div>
+
+          <!-- Resolution Selector -->
+          <select id="camera-res-select" onchange="changeCameraResolution(this.value)" class="px-2.5 py-2 rounded-xl bg-space-950/90 border border-slate-700/80 text-xs text-slate-200 focus:outline-none">
+            <option value="720p">HD 720p</option>
+            <option value="1080p" selected>Full HD 1080p</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Main Viewport + Side Quick Frame & Progress Panel -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <!-- Live Webcam Stage (8 Cols) -->
+        <div class="lg:col-span-8 glass-panel rounded-3xl p-3 sm:p-5">
+          <div id="camera-stage-container" class="relative w-full aspect-[4/3] bg-space-950 rounded-2xl overflow-hidden border-2 border-cyan-400/35 shadow-[0_0_35px_rgba(6,182,212,0.2)] flex items-center justify-center">
+
+            <!-- Live Video Element -->
+            <video id="webcam-video" autoplay playsinline muted class="w-full h-full object-cover transform -scale-x-100"></video>
+
+            <!-- Simulated Space Cam Canvas (Fallback if no webcam or permission denied) -->
+            <canvas id="sim-camera-canvas" class="hidden w-full h-full object-cover"></canvas>
+
+            <!-- Live Frame Guide Overlay -->
+            <canvas id="live-frame-guide" class="absolute inset-0 w-full h-full pointer-events-none opacity-85"></canvas>
+
+            <!-- HUD Viewfinder Corners -->
+            <div class="absolute inset-3 pointer-events-none border border-cyan-400/20 rounded-xl">
+              <div class="absolute top-0 left-0 w-7 h-7 border-t-2 border-l-2 border-cyan-400"></div>
+              <div class="absolute top-0 right-0 w-7 h-7 border-t-2 border-r-2 border-cyan-400"></div>
+              <div class="absolute bottom-0 left-0 w-7 h-7 border-b-2 border-l-2 border-cyan-400"></div>
+              <div class="absolute bottom-0 right-0 w-7 h-7 border-b-2 border-r-2 border-cyan-400"></div>
+            </div>
+
+            <!-- Shot Progress Pill (For Strip / Collage) -->
+            <div id="shot-progress-banner" class="hidden absolute top-4 left-1/2 -translate-x-1/2 px-4 py-1.5 rounded-full bg-space-950/85 border border-purple-400/60 font-hud text-xs sm:text-sm font-bold text-purple-200 shadow-lg">
+              SHOT 1 OF 3
+            </div>
+
+            <!-- Countdown Big Overlay -->
+            <div id="countdown-overlay" class="hidden absolute inset-0 bg-space-950/45 backdrop-blur-[2px] flex flex-col items-center justify-center z-20">
+              <div class="w-32 h-32 sm:w-44 sm:h-44 rounded-full border-4 border-cyan-400 bg-space-900/80 shadow-[0_0_50px_rgba(34,211,238,0.65)] flex items-center justify-center">
+                <span id="countdown-number" class="font-hud text-6xl sm:text-8xl font-black text-white animate-countdown">3</span>
+              </div>
+              <p id="countdown-prompt" class="mt-4 font-hud text-sm sm:text-lg font-bold text-cyan-200 tracking-widest uppercase">
+                STRIKE YOUR SPACE POSE!
+              </p>
+            </div>
+
+            <!-- Camera Permission / HTTPS Notice Overlay -->
+            <div id="camera-error-box" class="hidden absolute inset-0 bg-space-950/95 p-6 flex flex-col items-center justify-center text-center z-30">
+              <div class="w-14 h-14 rounded-2xl bg-amber-500/20 border border-amber-400/50 flex items-center justify-center text-amber-300 mb-3">
+                <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                </svg>
+              </div>
+              <h4 class="font-hud text-base sm:text-lg font-bold text-white">Webcam Access Required</h4>
+              <p id="camera-error-msg" class="text-xs sm:text-sm text-slate-300 max-w-md mt-2 leading-relaxed">
+                Please allow camera permissions in your browser. Note: Modern browsers require <strong>HTTPS</strong> or <strong>localhost</strong> to access the webcam.
+              </p>
+              <div class="flex flex-wrap items-center justify-center gap-3 mt-5">
+                <button onclick="initWebcam()" class="px-4 py-2.5 rounded-xl bg-cyan-500/25 border border-cyan-400/50 text-cyan-200 text-xs sm:text-sm font-semibold hover:bg-cyan-500/35">
+                  Retry Webcam
+                </button>
+                <button onclick="enableSimulatedCamera()" class="btn-mission px-5 py-2.5 rounded-xl text-white text-xs sm:text-sm font-bold">
+                  Use Cosmic Simulator Cam
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- HTTPS Info Note & Capture Button Bar -->
+          <div class="mt-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="text-[11px] text-slate-400 flex items-center gap-1.5">
+              <svg class="w-4 h-4 text-cyan-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              <span>Webcam access requires HTTPS or localhost.</span>
+            </div>
+
+            <!-- Giant CAPTURE Button -->
+            <button id="btn-capture-trigger" onclick="startCaptureSequence()" class="btn-mission w-full sm:w-auto px-10 py-4 rounded-2xl font-hud text-lg sm:text-xl font-black text-white tracking-wider flex items-center justify-center gap-3">
+              <span class="w-4 h-4 rounded-full bg-red-400 shadow-[0_0_12px_#f87171]"></span>
+              <span id="capture-btn-label">CAPTURE PHOTO</span>
+            </button>
+
+            <button onclick="toggleFullscreen()" class="hidden sm:flex px-3.5 py-3 rounded-xl glass-card text-xs font-semibold text-slate-200 items-center gap-1.5">
+              <svg class="w-4 h-4 text-cyan-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+              </svg>
+              <span>Fullscreen</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Right Side: Captured Shots Tray & Quick Frame Switcher (4 Cols) -->
+        <div class="lg:col-span-4 space-y-5">
+          <!-- Captured Sequence Tray -->
+          <div class="glass-panel rounded-3xl p-4 sm:p-5">
+            <div class="flex items-center justify-between mb-3">
+              <h4 class="font-hud text-xs sm:text-sm font-bold text-cyan-200 uppercase">MISSION CAPTURES</h4>
+              <button id="btn-reset-shots" onclick="resetCurrentCaptures()" class="hidden text-xs text-rose-300 hover:text-rose-200 underline">
+                Retake All
+              </button>
+            </div>
+            <div id="captured-thumbs-grid" class="grid grid-cols-2 gap-2.5">
+              <!-- Populated dynamically based on layout (1, 3, or 4 slots) -->
+            </div>
+            <button id="btn-proceed-editor" onclick="openEditorScreen()" class="hidden mt-4 w-full btn-mission py-3 rounded-xl font-hud text-sm font-bold text-white">
+              PROCEED TO EDITOR →
+            </button>
+          </div>
+
+          <!-- Quick Frame Switcher -->
+          <div class="glass-panel rounded-3xl p-4 sm:p-5">
+            <h4 class="font-hud text-xs sm:text-sm font-bold text-purple-200 uppercase mb-3">SWITCH SPACE FRAME</h4>
+            <div id="quick-frame-list" class="grid grid-cols-2 gap-2">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SCREEN 4: COSMIC PHOTO EDITOR & EXPORT STUDIO
+         ========================================================= -->
+    <section id="screen-editor" class="hidden space-y-5">
+      <!-- Top Editor Bar -->
+      <div class="glass-panel rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <button onclick="retakeFromEditor()" class="px-4 py-2.5 rounded-xl glass-card text-xs sm:text-sm font-semibold text-amber-200 border-amber-400/30 flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span>RETAKE PHOTO</span>
+          </button>
+          <div>
+            <div class="text-[11px] font-hud text-purple-300">STEP 3 OF 3 • COSMIC STUDIO</div>
+            <div class="text-xs sm:text-sm font-bold text-white">Customize &amp; Export High-Res Keepsake</div>
+          </div>
+        </div>
+
+        <!-- Export / Share Buttons -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="downloadFinalPhoto('image/png')" class="btn-mission px-4 sm:px-5 py-2.5 rounded-xl font-hud text-xs sm:text-sm font-bold text-white flex items-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            <span>DOWNLOAD PNG</span>
+          </button>
+
+          <button onclick="downloadFinalPhoto('image/jpeg')" class="px-3.5 py-2.5 rounded-xl glass-card text-xs sm:text-sm font-semibold text-cyan-200 flex items-center gap-1.5">
+            <span>JPEG</span>
+          </button>
+
+          <button onclick="shareCurrentPhoto()" class="px-3.5 py-2.5 rounded-xl glass-card text-xs sm:text-sm font-semibold text-purple-200 flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
+            </svg>
+            <span>SHARE</span>
+          </button>
+
+          <button onclick="openQrShareModal()" class="px-3.5 py-2.5 rounded-xl glass-card text-xs sm:text-sm font-semibold text-emerald-200 flex items-center gap-1.5" title="Show Event QR & Hashtag">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" />
+            </svg>
+            <span>QR</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Editor Workspace -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Interactive High-Res Preview Canvas (7 Cols) -->
+        <div class="lg:col-span-7 glass-panel rounded-3xl p-4 sm:p-6 flex flex-col items-center">
+          <div class="w-full flex items-center justify-between mb-3 text-xs text-slate-400">
+            <span id="editor-resolution-badge" class="font-hud text-cyan-300">EXPORT RES: 1500 × 2000 PX</span>
+            <span>Drag stickers or captions directly on photo</span>
+          </div>
+
+          <div class="w-full flex justify-center items-center bg-space-950/80 rounded-2xl p-3 sm:p-4 border border-cyan-500/20">
+            <canvas id="editor-preview-canvas" class="max-w-full max-h-[66vh] rounded-xl shadow-[0_0_40px_rgba(0,0,0,0.85)] cursor-grab active:cursor-grabbing touch-none"></canvas>
+          </div>
+
+          <!-- Selected Sticker / Text Fine-Tuning Controls -->
+          <div id="overlay-transform-bar" class="hidden mt-4 w-full bg-space-950/90 border border-cyan-400/40 rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-hud text-cyan-300">SELECTED ITEM:</span>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button onclick="transformSelectedOverlay('scale', -0.12)" class="px-3 py-1.5 rounded-lg glass-card text-xs font-bold text-white" title="Shrink">Size -</button>
+              <button onclick="transformSelectedOverlay('scale', 0.12)" class="px-3 py-1.5 rounded-lg glass-card text-xs font-bold text-white" title="Enlarge">Size +</button>
+              <button onclick="transformSelectedOverlay('rotate', -15)" class="px-3 py-1.5 rounded-lg glass-card text-xs font-bold text-white" title="Rotate Left">↺ 15°</button>
+              <button onclick="transformSelectedOverlay('rotate', 15)" class="px-3 py-1.5 rounded-lg glass-card text-xs font-bold text-white" title="Rotate Right">↻ 15°</button>
+              <button onclick="deleteSelectedOverlay()" class="px-3 py-1.5 rounded-lg bg-rose-500/25 border border-rose-400/50 text-xs font-bold text-rose-200 hover:bg-rose-500/40">
+                Delete
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Editing Controls Panel (5 Cols) -->
+        <div id="editor-tools-panel" class="lg:col-span-5 glass-panel rounded-3xl p-4 sm:p-6 space-y-5">
+          <!-- Editor Tool Tabs -->
+          <div class="grid grid-cols-4 gap-1.5 bg-space-950/80 p-1.5 rounded-2xl border border-slate-700/70">
+            <button onclick="switchEditorTab('frames')" id="ed-tab-frames" class="py-2.5 rounded-xl font-hud text-[11px] sm:text-xs font-bold bg-cyan-500/25 text-cyan-200 border border-cyan-400/40">
+              FRAMES
+            </button>
+            <button onclick="switchEditorTab('filters')" id="ed-tab-filters" class="py-2.5 rounded-xl font-hud text-[11px] sm:text-xs font-bold text-slate-400 hover:text-white">
+              FILTERS
+            </button>
+            <button onclick="switchEditorTab('stickers')" id="ed-tab-stickers" class="py-2.5 rounded-xl font-hud text-[11px] sm:text-xs font-bold text-slate-400 hover:text-white">
+              STICKERS
+            </button>
+            <button onclick="switchEditorTab('captions')" id="ed-tab-captions" class="py-2.5 rounded-xl font-hud text-[11px] sm:text-xs font-bold text-slate-400 hover:text-white">
+              CAPTIONS
+            </button>
+          </div>
+
+          <!-- TAB 1: FRAMES -->
+          <div id="ed-panel-frames" class="space-y-3">
+            <div class="text-xs font-hud text-slate-300">CHOOSE SPACE FRAME</div>
+            <div id="editor-frame-selector" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+
+          <!-- TAB 2: FILTERS & ADJUSTMENTS -->
+          <div id="ed-panel-filters" class="hidden space-y-4">
+            <div class="text-xs font-hud text-slate-300">COSMIC COLOR FILTERS</div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+              <button onclick="setPhotoFilter('original')" id="filter-btn-original" class="filter-chip glass-card selected py-2.5 px-3 rounded-xl text-xs font-semibold text-white">Original</button>
+              <button onclick="setPhotoFilter('galaxy')" id="filter-btn-galaxy" class="filter-chip glass-card py-2.5 px-3 rounded-xl text-xs font-semibold text-slate-200">Galaxy</button>
+              <button onclick="setPhotoFilter('cosmic-blue')" id="filter-btn-cosmic-blue" class="filter-chip glass-card py-2.5 px-3 rounded-xl text-xs font-semibold text-slate-200">Cosmic Blue</button>
+              <button onclick="setPhotoFilter('moonlight')" id="filter-btn-moonlight" class="filter-chip glass-card py-2.5 px-3 rounded-xl text-xs font-semibold text-slate-200">Moonlight</button>
+              <button onclick="setPhotoFilter('nebula-purple')" id="filter-btn-nebula-purple" class="filter-chip glass-card py-2.5 px-3 rounded-xl text-xs font-semibold text-slate-200">Nebula Purple</button>
+              <button onclick="setPhotoFilter('vintage-space')" id="filter-btn-vintage-space" class="filter-chip glass-card py-2.5 px-3 rounded-xl text-xs font-semibold text-slate-200">Vintage Space</button>
+            </div>
+
+            <!-- Sliders -->
+            <div class="space-y-3 pt-2 border-t border-slate-700/60">
+              <div>
+                <div class="flex justify-between text-xs mb-1">
+                  <span class="text-slate-300">Brightness</span>
+                  <span id="val-brightness" class="font-hud text-cyan-300">100%</span>
+                </div>
+                <input type="range" id="slider-brightness" min="60" max="150" value="100" oninput="updateAdjustment('brightness', this.value)" class="w-full" />
+              </div>
+
+              <div>
+                <div class="flex justify-between text-xs mb-1">
+                  <span class="text-slate-300">Contrast</span>
+                  <span id="val-contrast" class="font-hud text-cyan-300">100%</span>
+                </div>
+                <input type="range" id="slider-contrast" min="60" max="160" value="100" oninput="updateAdjustment('contrast', this.value)" class="w-full" />
+              </div>
+
+              <div>
+                <div class="flex justify-between text-xs mb-1">
+                  <span class="text-slate-300">Saturation</span>
+                  <span id="val-saturation" class="font-hud text-cyan-300">100%</span>
+                </div>
+                <input type="range" id="slider-saturation" min="0" max="180" value="100" oninput="updateAdjustment('saturation', this.value)" class="w-full" />
+              </div>
+
+              <button onclick="resetAdjustments()" class="text-xs text-cyan-300 hover:underline pt-1">
+                Reset Filter &amp; Sliders
+              </button>
+            </div>
+          </div>
+
+          <!-- TAB 3: STICKERS -->
+          <div id="ed-panel-stickers" class="hidden space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-hud text-slate-300">TAP TO ADD SPACE STICKER</span>
+              <button onclick="clearAllOverlays()" class="text-xs text-rose-300 hover:underline">Clear All</button>
+            </div>
+            <div id="sticker-palette-grid" class="grid grid-cols-3 gap-2.5">
+              <!-- Populated with 9 custom SVG space stickers -->
+            </div>
+          </div>
+
+          <!-- TAB 4: CAPTIONS & TEXT -->
+          <div id="ed-panel-captions" class="hidden space-y-4">
+            <div>
+              <div class="text-xs font-hud text-slate-300 mb-2">READY-MADE MISSION CAPTIONS</div>
+              <div class="flex flex-wrap gap-2">
+                <button onclick="addTextOverlay('FUTURE ASTRONAUT')" class="px-3 py-2 rounded-xl glass-card text-xs font-hud font-bold text-cyan-200">FUTURE ASTRONAUT</button>
+                <button onclick="addTextOverlay('SPACE EXPLORER')" class="px-3 py-2 rounded-xl glass-card text-xs font-hud font-bold text-purple-200">SPACE EXPLORER</button>
+                <button onclick="addTextOverlay('MISSION ACCOMPLISHED')" class="px-3 py-2 rounded-xl glass-card text-xs font-hud font-bold text-emerald-200">MISSION ACCOMPLISHED</button>
+                <button onclick="addTextOverlay('OUT OF THIS WORLD!')" class="px-3 py-2 rounded-xl glass-card text-xs font-hud font-bold text-amber-200">OUT OF THIS WORLD!</button>
+                <button onclick="addTextOverlay('TWIN GALAXY CREW')" class="px-3 py-2 rounded-xl glass-card text-xs font-hud font-bold text-cyan-200">TWIN GALAXY CREW</button>
+                <button onclick="addTextOverlay('BORN TO EXPLORE')" class="px-3 py-2 rounded-xl glass-card text-xs font-hud font-bold text-pink-200">BORN TO EXPLORE</button>
+              </div>
+            </div>
+
+            <div class="pt-3 border-t border-slate-700/60 space-y-2.5">
+              <div class="text-xs font-hud text-slate-300">CUSTOM CAPTION TEXT</div>
+              <div class="flex gap-2">
+                <input type="text" id="custom-caption-input" maxlength="32" placeholder="Type cosmic caption..." class="flex-1 px-3.5 py-2.5 rounded-xl bg-space-950 border border-cyan-500/35 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400" />
+                <button onclick="addCustomCaption()" class="px-4 py-2.5 rounded-xl bg-cyan-500/25 border border-cyan-400/50 text-xs font-hud font-bold text-cyan-200 hover:bg-cyan-500/35">
+                  ADD
+                </button>
+              </div>
+              <!-- Caption Color Picker -->
+              <div class="flex items-center gap-2 pt-1">
+                <span class="text-xs text-slate-400">Text Color:</span>
+                <button onclick="setCaptionColor('#ffffff')" class="w-6 h-6 rounded-full bg-white border-2 border-cyan-400" title="White"></button>
+                <button onclick="setCaptionColor('#22d3ee')" class="w-6 h-6 rounded-full bg-cyan-400 border border-white/40" title="Electric Cyan"></button>
+                <button onclick="setCaptionColor('#facc15')" class="w-6 h-6 rounded-full bg-yellow-400 border border-white/40" title="Star Gold"></button>
+                <button onclick="setCaptionColor('#e879f9')" class="w-6 h-6 rounded-full bg-fuchsia-400 border border-white/40" title="Nebula Pink"></button>
+                <button onclick="setCaptionColor('#4ade80')" class="w-6 h-6 rounded-full bg-green-400 border border-white/40" title="Radar Green"></button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Save & Next Guest CTA -->
+          <div class="pt-4 border-t border-slate-700/60 flex flex-col sm:flex-row gap-2.5">
+            <button onclick="saveToSessionGallery(true)" class="flex-1 py-3.5 px-4 rounded-xl bg-emerald-500/20 border border-emerald-400/50 font-hud text-xs sm:text-sm font-bold text-emerald-200 hover:bg-emerald-500/30 flex items-center justify-center gap-2">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+              </svg>
+              <span>SAVE TO GALLERY</span>
+            </button>
+            <button onclick="finishAndGoHome()" class="py-3.5 px-4 rounded-xl glass-card font-hud text-xs sm:text-sm font-bold text-slate-200 hover:text-white">
+              DONE / HOME
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SCREEN 5: SESSION PHOTO GALLERY
+         ========================================================= -->
+    <section id="screen-gallery" class="hidden space-y-6">
+      <div class="glass-panel rounded-3xl p-5 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <div class="text-xs font-hud text-purple-300 tracking-widest">MISSION ARCHIVE</div>
+          <h2 class="font-hud text-2xl sm:text-3xl font-bold text-white mt-1">
+            Session Photo Gallery (<span id="gallery-total-count">0</span>)
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-300 mt-1.5">
+            Photos are stored locally in your current browser session unless downloaded to your device.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3">
+          <button onclick="startPhotoMission()" class="btn-mission px-5 py-3 rounded-xl font-hud text-xs sm:text-sm font-bold text-white">
+            + NEW PHOTO MISSION
+          </button>
+          <button id="btn-clear-gallery" onclick="confirmClearGallery()" class="hidden px-4 py-3 rounded-xl bg-rose-500/20 border border-rose-400/45 text-xs sm:text-sm font-semibold text-rose-200 hover:bg-rose-500/30">
+            Clear Gallery
+          </button>
+        </div>
+      </div>
+
+      <!-- Empty Gallery State -->
+      <div id="gallery-empty-state" class="glass-panel rounded-3xl p-12 text-center">
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-cyan-500/15 border border-cyan-400/35 flex items-center justify-center text-cyan-300 mb-4">
+          <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
+        </div>
+        <h3 class="font-hud text-lg font-bold text-white">No Cosmic Captures Yet</h3>
+        <p class="text-sm text-slate-400 max-w-md mx-auto mt-2">
+          Launch a Photo Mission to capture memories for Muhammad Nadhif Aqeef &amp; Muhammad Nazhif Areeq!
+        </p>
+        <button onclick="startPhotoMission()" class="btn-mission mt-6 px-7 py-3.5 rounded-xl font-hud text-sm font-bold text-white">
+          START PHOTO MISSION
+        </button>
+      </div>
+
+      <!-- Gallery Grid -->
+      <div id="gallery-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
+        <!-- Populated dynamically -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- =========================================================
+       MODAL 1: MISSION PHOTO SETTINGS (ADMIN PANEL)
+       ========================================================= -->
+  <div id="settings-modal" class="hidden fixed inset-0 z-50 bg-space-950/85 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+    <div class="glass-panel rounded-3xl max-w-3xl w-full max-h-[90vh] flex flex-col overflow-hidden border-cyan-400/40">
+      <!-- Modal Header -->
+      <div class="p-5 sm:p-6 border-b border-slate-700/70 flex items-center justify-between">
+        <div>
+          <div class="text-[11px] font-hud text-cyan-400">EVENT ORGANIZER CONTROL DECK</div>
+          <h3 class="font-hud text-lg sm:text-xl font-bold text-white">Mission Photo Settings</h3>
+        </div>
+        <button onclick="closeSettingsModal()" class="p-2 rounded-xl glass-card text-slate-300 hover:text-white">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Settings Body (Scrollable) -->
+      <div class="p-5 sm:p-6 overflow-y-auto space-y-6 text-sm">
+
+        <!-- 1. EVENT SETTINGS -->
+        <div class="space-y-3">
+          <h4 class="font-hud text-xs font-bold text-cyan-300 tracking-widest uppercase border-b border-cyan-500/20 pb-1.5">
+            1. Event Settings
+          </h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs text-slate-300 mb-1">Main Event Title</label>
+              <input type="text" id="set-event-title" class="w-full px-3.5 py-2 rounded-xl bg-space-950 border border-slate-700 text-white focus:border-cyan-400 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-300 mb-1">Event Subtitle</label>
+              <input type="text" id="set-event-subtitle" class="w-full px-3.5 py-2 rounded-xl bg-space-950 border border-slate-700 text-white focus:border-cyan-400 focus:outline-none" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-xs text-slate-300 mb-1">Birthday Celebrant 1 Name</label>
+              <input type="text" id="set-celebrant-1" class="w-full px-3.5 py-2 rounded-xl bg-space-950 border border-slate-700 text-white focus:border-cyan-400 focus:outline-none" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-xs text-slate-300 mb-1">Birthday Celebrant 2 Name</label>
+              <input type="text" id="set-celebrant-2" class="w-full px-3.5 py-2 rounded-xl bg-space-950 border border-slate-700 text-white focus:border-cyan-400 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-300 mb-1">Event Date</label>
+              <input type="text" id="set-event-date" class="w-full px-3.5 py-2 rounded-xl bg-space-950 border border-slate-700 text-white focus:border-cyan-400 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-300 mb-1">Optional Event Hashtag</label>
+              <input type="text" id="set-event-hashtag" class="w-full px-3.5 py-2 rounded-xl bg-space-950 border border-slate-700 text-white focus:border-cyan-400 focus:outline-none" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-xs text-slate-300 mb-1">Custom Footer Message</label>
+              <input type="text" id="set-footer-msg" class="w-full px-3.5 py-2 rounded-xl bg-space-950 border border-slate-700 text-white focus:border-cyan-400 focus:outline-none" />
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. CAMERA SETTINGS -->
+        <div class="space-y-3">
+          <h4 class="font-hud text-xs font-bold text-purple-300 tracking-widest uppercase border-b border-purple-500/20 pb-1.5">
+            2. Camera Settings
+          </h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs text-slate-300 mb-1">Preferred Camera</label>
+              <select id="set-camera-device" class="w-full px-3.5 py-2 rounded-xl bg-space-950 border border-slate-700 text-white">
+                <option value="">Auto / Default Webcam</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs text-slate-300 mb-1">Countdown Duration</label>
+              <select id="set-countdown" class="w-full px-3.5 py-2 rounded-xl bg-space-950 border border-slate-700 text-white">
+                <option value="3">3 Seconds</option>
+                <option value="5">5 Seconds</option>
+                <option value="10">10 Seconds</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs text-slate-300 mb-1">Capture Resolution</label>
+              <select id="set-resolution" class="w-full px-3.5 py-2 rounded-xl bg-space-950 border border-slate-700 text-white">
+                <option value="720p">HD (1280 × 720)</option>
+                <option value="1080p">Full HD (1920 × 1080)</option>
+              </select>
+            </div>
+            <div class="flex flex-col justify-center gap-2 pt-2">
+              <label class="flex items-center gap-2.5 cursor-pointer">
+                <input type="checkbox" id="set-mirror" class="w-4 h-4 accent-cyan-400 rounded" />
+                <span class="text-xs text-slate-200">Mirror / Selfie Mode</span>
+              </label>
+              <label class="flex items-center gap-2.5 cursor-pointer">
+                <input type="checkbox" id="set-flash" class="w-4 h-4 accent-cyan-400 rounded" />
+                <span class="text-xs text-slate-200">Camera Flash Effect</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. PHOTO SETTINGS -->
+        <div class="space-y-3">
+          <h4 class="font-hud text-xs font-bold text-blue-300 tracking-widest uppercase border-b border-blue-500/20 pb-1.5">
+            3. Photo &amp; Export Settings
+          </h4>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs text-slate-300 mb-1">Default Layout</label>
+              <select id="set-default-layout" class="w-full px-3 py-2 rounded-xl bg-space-950 border border-slate-700 text-white">
+                <option value="single">Single Photo</option>
+                <option value="strip">3-Photo Strip</option>
+                <option value="collage">4-Photo Collage</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs text-slate-300 mb-1">Default Frame</label>
+              <select id="set-default-frame" class="w-full px-3 py-2 rounded-xl bg-space-950 border border-slate-700 text-white">
+                <option value="twin-galaxy">Twin Galaxy</option>
+                <option value="mission-control">Mission Control</option>
+                <option value="little-astronauts">Little Astronauts</option>
+                <option value="cosmic-birthday">Cosmic Birthday</option>
+                <option value="deep-space">Deep Space</option>
+                <option value="explorer-id">Space Explorer ID</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs text-slate-300 mb-1">Default Filter</label>
+              <select id="set-default-filter" class="w-full px-3 py-2 rounded-xl bg-space-950 border border-slate-700 text-white">
+                <option value="original">Original</option>
+                <option value="galaxy">Galaxy</option>
+                <option value="cosmic-blue">Cosmic Blue</option>
+                <option value="moonlight">Moonlight</option>
+                <option value="nebula-purple">Nebula Purple</option>
+                <option value="vintage-space">Vintage Space</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs text-slate-300 mb-1">Default Format</label>
+              <select id="set-output-format" class="w-full px-3 py-2 rounded-xl bg-space-950 border border-slate-700 text-white">
+                <option value="image/png">PNG (Lossless)</option>
+                <option value="image/jpeg">JPEG (Compact)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs text-slate-300 mb-1">JPEG Quality (<span id="set-quality-val">95%</span>)</label>
+              <input type="range" id="set-image-quality" min="0.7" max="1" step="0.05" value="0.95" oninput="document.getElementById('set-quality-val').textContent = Math.round(this.value*100)+'%'" class="w-full mt-2" />
+            </div>
+            <div class="flex flex-col justify-center gap-2">
+              <label class="flex items-center gap-2.5 cursor-pointer">
+                <input type="checkbox" id="set-enable-stickers" class="w-4 h-4 accent-cyan-400 rounded" />
+                <span class="text-xs text-slate-200">Enable Stickers</span>
+              </label>
+              <label class="flex items-center gap-2.5 cursor-pointer">
+                <input type="checkbox" id="set-enable-editing" class="w-4 h-4 accent-cyan-400 rounded" />
+                <span class="text-xs text-slate-200">Enable Photo Editor</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. DISPLAY & AUDIO SETTINGS -->
+        <div class="space-y-3">
+          <h4 class="font-hud text-xs font-bold text-emerald-300 tracking-widest uppercase border-b border-emerald-500/20 pb-1.5">
+            4. Display &amp; Audio Settings
+          </h4>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            <label class="flex items-center gap-2.5 cursor-pointer glass-card p-2.5 rounded-xl">
+              <input type="checkbox" id="set-bg-anim" class="w-4 h-4 accent-cyan-400 rounded" />
+              <span class="text-xs text-slate-200">Starfield Animations</span>
+            </label>
+            <label class="flex items-center gap-2.5 cursor-pointer glass-card p-2.5 rounded-xl">
+              <input type="checkbox" id="set-sfx" class="w-4 h-4 accent-cyan-400 rounded" />
+              <span class="text-xs text-slate-200">Sound Effects</span>
+            </label>
+            <label class="flex items-center gap-2.5 cursor-pointer glass-card p-2.5 rounded-xl">
+              <input type="checkbox" id="set-music" class="w-4 h-4 accent-cyan-400 rounded" />
+              <span class="text-xs text-slate-200">Ambient Space Synth</span>
+            </label>
+            <label class="flex items-center gap-2.5 cursor-pointer glass-card p-2.5 rounded-xl">
+              <input type="checkbox" id="set-dark-mode" class="w-4 h-4 accent-cyan-400 rounded" />
+              <span class="text-xs text-slate-200">Deep Space Dark Mode</span>
+            </label>
+            <button type="button" onclick="toggleFullscreen()" class="glass-card p-2.5 rounded-xl text-xs font-semibold text-cyan-200 text-center">
+              Toggle Fullscreen
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="p-4 sm:p-5 border-t border-slate-700/70 flex flex-wrap items-center justify-between gap-3 bg-space-950/60">
+        <button onclick="confirmResetSettings()" class="px-4 py-2.5 rounded-xl bg-rose-500/20 border border-rose-400/40 text-xs font-semibold text-rose-200 hover:bg-rose-500/30">
+          Reset to Default Settings
+        </button>
+        <div class="flex items-center gap-2.5">
+          <button onclick="closeSettingsModal()" class="px-4 py-2.5 rounded-xl glass-card text-xs font-semibold text-slate-300">
+            Cancel
+          </button>
+          <button onclick="saveSettingsFromModal()" class="btn-mission px-6 py-2.5 rounded-xl font-hud text-xs sm:text-sm font-bold text-white">
+            SAVE SETTINGS
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 2: FULL-SIZE PHOTO LIGHTBOX (GALLERY VIEWER)
+       ========================================================= -->
+  <div id="lightbox-modal" class="hidden fixed inset-0 z-50 bg-space-950/90 backdrop-blur-lg flex items-center justify-center p-4">
+    <div class="glass-panel rounded-3xl max-w-4xl w-full p-4 sm:p-6 flex flex-col items-center relative">
+      <button onclick="closeLightbox()" class="absolute top-4 right-4 p-2.5 rounded-xl glass-card text-slate-200 hover:text-white z-10">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+
+      <img id="lightbox-img" src="" alt="Captured Space Photo" class="max-h-[70vh] w-auto rounded-2xl border border-cyan-400/30 shadow-2xl" />
+
+      <div class="mt-4 flex flex-wrap items-center justify-center gap-3">
+        <button id="lightbox-download-btn" class="btn-mission px-6 py-3 rounded-xl font-hud text-xs sm:text-sm font-bold text-white">
+          DOWNLOAD PHOTO
+        </button>
+        <button id="lightbox-share-btn" class="px-5 py-3 rounded-xl glass-card text-xs sm:text-sm font-semibold text-purple-200">
+          SHARE PHOTO
+        </button>
+        <button id="lightbox-delete-btn" class="px-4 py-3 rounded-xl bg-rose-500/20 border border-rose-400/40 text-xs sm:text-sm font-semibold text-rose-200">
+          DELETE
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 3: QR CODE & EVENT HASHTAG SHARING
+       ========================================================= -->
+  <div id="qr-modal" class="hidden fixed inset-0 z-50 bg-space-950/85 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="glass-panel rounded-3xl max-w-md w-full p-6 text-center space-y-4">
+      <div class="flex items-center justify-between">
+        <span class="font-hud text-sm font-bold text-cyan-300">MISSION SHARE &amp; QR</span>
+        <button onclick="closeQrModal()" class="p-1.5 rounded-lg glass-card text-slate-300">✕</button>
+      </div>
+
+      <p class="text-xs text-slate-300">
+        Scan this QR code with a smartphone camera to copy the celebration mission greeting &amp; hashtag, or share directly!
+      </p>
+
+      <!-- Real Generated QR Matrix Canvas -->
+      <div class="bg-white p-4 rounded-2xl inline-block shadow-[0_0_30px_rgba(34,211,238,0.35)]">
+        <canvas id="qr-code-canvas" width="220" height="220"></canvas>
+      </div>
+
+      <div class="bg-space-950/80 border border-cyan-500/30 rounded-xl p-3 flex items-center justify-between gap-2">
+        <span id="qr-hashtag-text" class="font-hud text-sm font-bold text-cyan-300 truncate">#TwinGalaxyMission</span>
+        <button onclick="copyEventHashtag()" class="px-3 py-1.5 rounded-lg bg-cyan-500/25 border border-cyan-400/50 text-xs font-bold text-white shrink-0">
+          Copy Tag
+        </button>
+      </div>
+
+      <button onclick="shareCurrentPhoto()" class="w-full btn-mission py-3 rounded-xl font-hud text-xs sm:text-sm font-bold text-white">
+        SHARE PHOTO VIA DEVICE
+      </button>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 4: CUSTOM CONFIRMATION DIALOG (Replaces confirm())
+       ========================================================= -->
+  <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-space-950/85 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="glass-panel rounded-3xl max-w-sm w-full p-6 text-center space-y-4 border-amber-400/40">
+      <h4 id="confirm-title" class="font-hud text-lg font-bold text-white">Confirm Action</h4>
+      <p id="confirm-message" class="text-sm text-slate-300">Are you sure you want to proceed?</p>
+      <div class="flex items-center justify-center gap-3 pt-2">
+        <button onclick="closeConfirmModal()" class="px-5 py-2.5 rounded-xl glass-card text-xs font-semibold text-slate-300">
+          Cancel
+        </button>
+        <button id="confirm-yes-btn" class="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-xs font-hud font-bold text-white">
+          Confirm
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Banner -->
+  <div id="toast-banner" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-4 transition-all duration-300">
+    <div class="px-5 py-3 rounded-2xl glass-panel border-cyan-400/50 text-xs sm:text-sm font-semibold text-cyan-100 shadow-[0_0_25px_rgba(34,211,238,0.4)] flex items-center gap-2">
+      <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+      <span id="toast-message">Notification</span>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       VANILLA JAVASCRIPT APPLICATION ENGINE
+       ========================================================= -->
+  <script>
+    /*************************************************************************
+     * 1. DEFAULT SETTINGS & APPLICATION STATE
+     *************************************************************************/
+    const STORAGE_KEY = 'twin_galaxy_photobooth_settings_v2';
+
+    const DEFAULT_SETTINGS = {
+      eventTitle: 'TWIN GALAXY MISSION',
+      celebrant1: 'Muhammad Nadhif Aqeef bin Muhammad Akmal Hafiz',
+      celebrant2: 'Muhammad Nazhif Areeq bin Muhammad Akmal Hafiz',
+      eventSubtitle: 'A SPACE EXPLORATION BIRTHDAY CELEBRATION',
+      eventDate: '24 Mac',
+      footerMessage: 'Celebrating Our Little Twin Astronauts!',
+      eventHashtag: '#TwinGalaxyMission',
+      cameraDeviceId: '',
+      mirrorMode: true,
+      countdownDuration: 3,
+      resolution: '1080p',
+      flashEffect: true,
+      defaultLayout: 'single',
+      defaultFrame: 'twin-galaxy',
+      defaultFilter: 'original',
+      outputFormat: 'image/png',
+      imageQuality: 0.95,
+      enableStickers: true,
+      enableEditing: true,
+      bgAnimations: true,
+      soundEffects: true,
+      ambientMusic: false,
+      darkMode: true
+    };
+
+    let settings = loadSettings();
+
+    const state = {
+      currentScreen: 'home',
+      layout: settings.defaultLayout || 'single',
+      orientation: 'portrait',
+      frame: settings.defaultFrame || 'twin-galaxy',
+      filter: settings.defaultFilter || 'original',
+      brightness: 100,
+      contrast: 100,
+      saturation: 100,
+      mirror: settings.mirrorMode !== false,
+      countdown: Number(settings.countdownDuration) || 3,
+      resolution: settings.resolution || '1080p',
+      selectedDeviceId: settings.cameraDeviceId || '',
+      mediaStream: null,
+      simMode: false,
+      simAnimId: null,
+      isCapturing: false,
+      capturedShots: [],
+      overlays: [],
+      selectedOverlayId: null,
+      captionColor: '#ffffff',
+      gallery: []
+    };
+
+    /*************************************************************************
+     * 2. ROBUST WEBCAM & COSMIC SIMULATOR CAMERA ENGINE
+     *************************************************************************/
+    async function initWebcam() {
+      const video = document.getElementById('webcam-video');
+      const simCanvas = document.getElementById('sim-camera-canvas');
+      const errorBox = document.getElementById('camera-error-box');
+      const errorMsg = document.getElementById('camera-error-msg');
+
+      // Stop any existing stream first
+      stopWebcamStream();
+      state.simMode = false;
+      simCanvas.classList.add('hidden');
+      video.classList.remove('hidden');
+      errorBox.classList.add('hidden');
+      updateSimToggleUI();
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        errorMsg.innerHTML = 'Pelayar/paparan ini tidak menyokong akses webcam secara terus (memerlukan <strong>HTTPS</strong> atau <strong>localhost</strong>). Klik <strong>Use Cosmic Simulator Cam</strong> untuk terus menangkap gambar.';
+        errorBox.classList.remove('hidden');
+        return;
+      }
+
+      const resConstraints = state.resolution === '720p'
+        ? { width: { ideal: 1280 }, height: { ideal: 720 } }
+        : { width: { ideal: 1920 }, height: { ideal: 1080 } };
+
+      const videoConstraints = state.selectedDeviceId
+        ? { deviceId: { exact: state.selectedDeviceId }, ...resConstraints }
+        : { facingMode: 'user', ...resConstraints };
+
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: videoConstraints,
+          audio: false
+        });
+
+        state.mediaStream = stream;
+        video.srcObject = stream;
+
+        // Explicitly wait for video metadata & start playback
+        await new Promise((resolve) => {
+          if (video.readyState >= 2) {
+            resolve();
+          } else {
+            video.onloadedmetadata = () => resolve();
+            setTimeout(resolve, 2000);
+          }
+        });
+
+        await video.play();
+        applyMirrorToVideo();
+        await populateCameraDevices();
+      } catch (err) {
+        console.warn('Webcam initialization fallback:', err);
+        errorMsg.innerHTML = `Tidak dapat mengakses kamera (${err.name || 'Permission Blocked'}). Sila benarkan akses kamera atau gunakan <strong>Cosmic Simulator Cam</strong> untuk menangkap gambar.`;
+        errorBox.classList.remove('hidden');
+      }
+    }
+
+    function stopWebcamStream() {
+      if (state.mediaStream) {
+        state.mediaStream.getTracks().forEach((track) => track.stop());
+        state.mediaStream = null;
+      }
+      if (state.simAnimId) {
+        cancelAnimationFrame(state.simAnimId);
+        state.simAnimId = null;
+      }
+    }
+
+    async function populateCameraDevices() {
+      try {
+        const devices = await navigator.mediaDevices.enumerateDevices();
+        const videoDevices = devices.filter((d) => d.kind === 'videoinput');
+        const select = document.getElementById('camera-device-select');
+        const adminSelect = document.getElementById('set-camera-device');
+        if (!select) return;
+
+        select.innerHTML = '';
+        if (adminSelect) adminSelect.innerHTML = '<option value="">Auto / Default Webcam</option>';
+
+        videoDevices.forEach((dev, idx) => {
+          const label = dev.label || `Space Camera ${idx + 1}`;
+          const opt = document.createElement('option');
+          opt.value = dev.deviceId;
+          opt.textContent = label;
+          if (dev.deviceId === state.selectedDeviceId) opt.selected = true;
+          select.appendChild(opt);
+
+          if (adminSelect) {
+            const opt2 = opt.cloneNode(true);
+            adminSelect.appendChild(opt2);
+          }
+        });
+      } catch (e) {
+        console.warn('Device enumeration skipped:', e);
+      }
+    }
+
+    function switchCameraDevice(deviceId) {
+      state.selectedDeviceId = deviceId;
+      initWebcam();
+    }
+
+    async function cycleCameraDevice() {
+      const select = document.getElementById('camera-device-select');
+      if (!select || select.options.length <= 1) {
+        showToast('Hanya satu kamera dikesan pada peranti ini.');
+        return;
+      }
+      const nextIndex = (select.selectedIndex + 1) % select.options.length;
+      select.selectedIndex = nextIndex;
+      switchCameraDevice(select.value);
+    }
+
+    function toggleMirror() {
+      state.mirror = !state.mirror;
+      applyMirrorToVideo();
+    }
+
+    function applyMirrorToVideo() {
+      const video = document.getElementById('webcam-video');
+      const btn = document.getElementById('btn-mirror-toggle');
+      if (video) {
+        video.style.transform = state.mirror ? 'scaleX(-1)' : 'scaleX(1)';
+      }
+      if (btn) {
+        btn.innerHTML = `
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+          </svg>
+          <span>Mirror: ${state.mirror ? 'ON' : 'OFF'}</span>
+        `;
+      }
+    }
+
+    function toggleSimulatedCamera() {
+      if (state.simMode) {
+        initWebcam();
+      } else {
+        enableSimulatedCamera();
+      }
+    }
+
+    function updateSimToggleUI() {
+      const btn = document.getElementById('btn-sim-toggle');
+      if (!btn) return;
+      if (state.simMode) {
+        btn.classList.add('border-cyan-400', 'bg-cyan-500/25', 'text-cyan-200');
+        btn.innerHTML = '<span>Use Real Cam</span>';
+      } else {
+        btn.classList.remove('border-cyan-400', 'bg-cyan-500/25', 'text-cyan-200');
+        btn.innerHTML = '<span>Sim Cam</span>';
+      }
+    }
+
+    function enableSimulatedCamera() {
+      stopWebcamStream();
+      state.simMode = true;
+      updateSimToggleUI();
+
+      const video = document.getElementById('webcam-video');
+      const simCanvas = document.getElementById('sim-camera-canvas');
+      const errorBox = document.getElementById('camera-error-box');
+
+      video.classList.add('hidden');
+      errorBox.classList.add('hidden');
+      simCanvas.classList.remove('hidden');
+
+      simCanvas.width = 1280;
+      simCanvas.height = 960;
+      const ctx = simCanvas.getContext('2d');
+      let t = 0;
+
+      function renderSimFrame() {
+        if (!state.simMode) return;
+        t += 0.03;
+
+        // Deep nebula backdrop
+        const grad = ctx.createRadialGradient(640, 480, 60, 640, 480, 780);
+        grad.addColorStop(0, '#1e1b4b');
+        grad.addColorStop(0.55, '#0f172a');
+        grad.addColorStop(1, '#020617');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 1280, 960);
+
+        // Animated stars
+        for (let i = 0; i < 65; i++) {
+          const sx = (i * 197 + Math.sin(t + i) * 14) % 1280;
+          const sy = (i * 131 + Math.cos(t * 0.8 + i) * 10) % 960;
+          const r = (i % 3) + 1.2;
+          ctx.fillStyle = i % 2 === 0 ? 'rgba(34,211,238,0.85)' : 'rgba(255,255,255,0.8)';
+          ctx.beginPath();
+          ctx.arc(sx, sy, r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Cute Twin Astronaut Helmets floating in center
+        const bob1 = Math.sin(t * 1.4) * 14;
+        const bob2 = Math.cos(t * 1.4) * 14;
+        drawSimAstronaut(ctx, 470, 490 + bob1, '#22d3ee', 'AQEEF');
+        drawSimAstronaut(ctx, 810, 490 + bob2, '#c084fc', 'AREEQ');
+
+        // HUD watermark
+        ctx.fillStyle = 'rgba(34, 211, 238, 0.85)';
+        ctx.font = 'bold 22px Orbitron, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('COSMIC SIMULATOR CAM • READY TO CAPTURE', 640, 88);
+
+        state.simAnimId = requestAnimationFrame(renderSimFrame);
+      }
+
+      renderSimFrame();
+      showToast('Cosmic Simulator Cam aktif! Tekan CAPTURE PHOTO.');
+    }
+
+    function drawSimAstronaut(ctx, cx, cy, accent, tag) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      // Suit shoulders
+      ctx.fillStyle = '#f8fafc';
+      ctx.beginPath();
+      ctx.roundRect(-85, 65, 170, 110, 45);
+      ctx.fill();
+      ctx.strokeStyle = accent;
+      ctx.lineWidth = 5;
+      ctx.stroke();
+
+      // Helmet
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(0, 0, 88, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = accent;
+      ctx.lineWidth = 6;
+      ctx.stroke();
+
+      // Visor
+      const visorGrad = ctx.createLinearGradient(-60, -45, 60, 45);
+      visorGrad.addColorStop(0, '#0f172a');
+      visorGrad.addColorStop(1, '#1e293b');
+      ctx.fillStyle = visorGrad;
+      ctx.beginPath();
+      ctx.roundRect(-62, -42, 124, 84, 38);
+      ctx.fill();
+
+      // Happy eyes & smile inside visor
+      ctx.fillStyle = accent;
+      ctx.beginPath();
+      ctx.arc(-24, -4, 8, 0, Math.PI * 2);
+      ctx.arc(24, -4, 8, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = accent;
+      ctx.lineWidth = 5;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.arc(0, 10, 18, 0.15 * Math.PI, 0.85 * Math.PI);
+      ctx.stroke();
+
+      // Name badge
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 18px Orbitron, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(tag, 0, 122);
+      ctx.restore();
+    }
+
+    /*************************************************************************
+     * 3. COUNTDOWN & MULTI-SHOT CAPTURE SEQUENCE
+     *************************************************************************/
+    function getRequiredShotCount() {
+      if (state.layout === 'strip') return 3;
+      if (state.layout === 'collage') return 4;
+      return 1;
+    }
+
+    async function startCaptureSequence() {
+      if (state.isCapturing) return;
+
+      const errorBox = document.getElementById('camera-error-box');
+      if (errorBox && !errorBox.classList.contains('hidden')) {
+        // Automatically switch to Simulator Cam if user hits Capture while error box is open
+        enableSimulatedCamera();
+      }
+
+      const requiredShots = getRequiredShotCount();
+      if (state.capturedShots.length >= requiredShots) {
+        state.capturedShots = [];
+        renderCapturedSlots();
+      }
+
+      state.isCapturing = true;
+      const captureBtn = document.getElementById('btn-capture-trigger');
+      const captureLabel = document.getElementById('capture-btn-label');
+      if (captureBtn) captureBtn.disabled = true;
+
+      try {
+        while (state.capturedShots.length < requiredShots) {
+          const shotIndex = state.capturedShots.length + 1;
+          if (captureLabel) {
+            captureLabel.textContent = requiredShots > 1
+              ? `CAPTURING ${shotIndex}/${requiredShots}...`
+              : 'GET READY...';
+          }
+
+          await runCountdown(shotIndex, requiredShots);
+          triggerCameraFlash();
+          playShutterSound();
+
+          const frameDataUrl = captureSingleFrame();
+          state.capturedShots.push(frameDataUrl);
+          renderCapturedSlots();
+
+          // Short pause between multi-shots so guests can change pose
+          if (state.capturedShots.length < requiredShots) {
+            await sleep(900);
+          }
+        }
+
+        // Automatically proceed to Photo Editor once all shots are captured
+        await sleep(450);
+        openEditorScreen();
+      } catch (err) {
+        console.error('Capture sequence error:', err);
+        showToast('Ralat semasa menangkap gambar. Sila cuba lagi.');
+      } finally {
+        state.isCapturing = false;
+        if (captureBtn) captureBtn.disabled = false;
+        updateCaptureButtonLabel();
+        const banner = document.getElementById('shot-progress-banner');
+        if (banner) banner.classList.add('hidden');
+      }
+    }
+
+    function runCountdown(shotIndex, totalShots) {
+      return new Promise((resolve) => {
+        const overlay = document.getElementById('countdown-overlay');
+        const numEl = document.getElementById('countdown-number');
+        const promptEl = document.getElementById('countdown-prompt');
+        const banner = document.getElementById('shot-progress-banner');
+
+        if (totalShots > 1 && banner) {
+          banner.textContent = `SHOT ${shotIndex} OF ${totalShots}`;
+          banner.classList.remove('hidden');
+        }
+
+        let remaining = Number(state.countdown) || 3;
+        overlay.classList.remove('hidden');
+
+        const prompts = [
+          'STRIKE YOUR SPACE POSE!',
+          'SMILE FOR TWIN GALAXY!',
+          'ASTRONAUTS READY!',
+          'COSMIC CELEBRATION!'
+        ];
+        if (promptEl) {
+          promptEl.textContent = prompts[(shotIndex - 1) % prompts.length];
+        }
+
+        function tick() {
+          numEl.textContent = remaining;
+          numEl.classList.remove('animate-countdown');
+          void numEl.offsetWidth;
+          numEl.classList.add('animate-countdown');
+          playCountdownBeep(remaining === 1 ? 880 : 520);
+
+          if (remaining <= 1) {
+            setTimeout(() => {
+              overlay.classList.add('hidden');
+              resolve();
+            }, 850);
+          } else {
+            remaining -= 1;
+            setTimeout(tick, 950);
+          }
+        }
+
+        tick();
+      });
+    }
+
+    function captureSingleFrame() {
+      const video = document.getElementById('webcam-video');
+      const simCanvas = document.getElementById('sim-camera-canvas');
+      const offscreen = document.createElement('canvas');
+
+      const hasLiveVideo = !state.simMode && video && video.readyState >= 2 && video.videoWidth > 0 && video.videoHeight > 0;
+
+      if (hasLiveVideo) {
+        offscreen.width = video.videoWidth;
+        offscreen.height = video.videoHeight;
+        const ctx = offscreen.getContext('2d');
+        if (state.mirror) {
+          ctx.translate(offscreen.width, 0);
+          ctx.scale(-1, 1);
+        }
+        ctx.drawImage(video, 0, 0, offscreen.width, offscreen.height);
+      } else {
+        // Fallback to simulator canvas or generate immediate cosmic frame
+        if (!state.simMode) {
+          enableSimulatedCamera();
+        }
+        offscreen.width = simCanvas.width || 1280;
+        offscreen.height = simCanvas.height || 960;
+        const ctx = offscreen.getContext('2d');
+        ctx.drawImage(simCanvas, 0, 0, offscreen.width, offscreen.height);
+      }
+
+      return offscreen.toDataURL('image/png');
+    }
+
+    function triggerCameraFlash() {
+      if (settings.flashEffect === false) return;
+      const flash = document.getElementById('camera-flash');
+      if (!flash) return;
+      flash.classList.add('active');
+      setTimeout(() => {
+        flash.classList.remove('active');
+      }, 140);
+    }
+
+    function sleep(ms) {
+      return new Promise((resolve) => setTimeout(resolve, ms));
+    }
